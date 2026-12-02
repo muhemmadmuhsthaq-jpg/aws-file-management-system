@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Main Dashboard — CloudVault AWS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'slate-header': '#0F172A',
+            'on-slate-header': '#F8FAFC',
+            'slate-sidebar': '#1E293B',
+            'on-slate-sidebar': '#E2E8F0',
+            'on-slate-muted': '#94A3B8',
+            'slate-border': '#334155',
+            'cyan-accent': '#0891B2',
+            'on-cyan-accent': '#1E1E1E',
+            'indigo-accent': '#4F46E5',
+            'on-indigo-accent': '#FFFFFF',
+            'success': '#15803D',
+            'on-success': '#FFFFFF',
+            'success-container': '#DCFCE7',
+            'on-success-container': '#166534',
+            'warning': '#B45309',
+            'on-warning': '#FFFFFF',
+            'warning-container': '#FEF3C7',
+            'on-warning-container': '#92400E',
+            'light-primary': '#3525CD',
+            'light-on-primary': '#FFFFFF',
+            'light-error': '#B91C1C',
+            'light-error-container': '#FEE2E2',
+            'light-on-error-container': '#991B1B',
+            'light-surface': '#F8FAFC',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F1F5F9',
+            'light-surface-container': '#E2E8F0',
+            'light-on-surface': '#0F172A',
+            'light-on-surface-variant': '#475569',
+            'light-outline': '#64748B',
+            'light-outline-variant': '#E2E8F0',
+            'dark-surface': '#0F172A',
+            'dark-surface-container-lowest': '#0B1120',
+            'dark-surface-container-low': '#1E293B',
+            'dark-surface-container': '#334155',
+            'dark-on-surface': '#F8FAFC',
+            'dark-on-surface-variant': '#CBD5E1',
+            'dark-outline-variant': '#334155',
+          },
+          borderRadius: {
+            sm: '6px',
+            DEFAULT: '8px',
+            md: '12px',
+            lg: '16px',
+            full: '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+          },
+          fontFamily: {
+            display: ['"Inter"', 'sans-serif'],
+            headline: ['"Inter"', 'sans-serif'],
+            title: ['"Inter"', 'sans-serif'],
+            body: ['"Inter"', 'sans-serif'],
+            label: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+            'mono-sm': ['12px', { lineHeight: '18px', fontWeight: '500' }],
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <script>
+    (function () {
+      var saved = localStorage.getItem('cloudvault-theme');
+      if (saved === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface dark:bg-dark-surface">
+    <!-- Top Bar (Dark Slate) -->
+    <header class="sticky top-0 z-30 bg-slate-header text-on-slate-header border-b border-slate-border px-gutter-lg py-3 flex flex-wrap items-center justify-between gap-gutter-md">
+      <!-- Brand + AWS Pipeline Status Strip -->
+      <div class="flex flex-wrap items-center gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded bg-indigo-accent flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px] text-on-indigo-accent" aria-hidden="true">cloud_done</span>
+          </div>
+          <span class="font-title text-title-md text-on-slate-header">CloudVault AWS</span>
+        </div>
+
+        <!-- AWS Pipeline Status Strip -->
+        <div class="hidden xl:inline-flex items-center gap-gutter-sm px-3 py-1.5 rounded bg-slate-sidebar border border-slate-border">
+          <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span class="font-mono text-mono-sm text-on-slate-sidebar">EC2 → S3 → Lambda → DynamoDB → SNS</span>
+        </div>
+      </div>
+
+      <!-- Right Controls: Region, Auto-Refresh Toggle, Refresh, Theme, Logout -->
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-sidebar border border-slate-border">
+          <span class="material-symbols-outlined text-[14px] text-cyan-accent" aria-hidden="true">public</span>
+          <span class="font-mono text-mono-sm text-on-slate-sidebar">{{ aws_region }} • Mumbai</span>
+        </span>
+
+        <!-- Auto-Refresh (5s) Toggle Switch -->
+        <label class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-slate-sidebar border border-slate-border cursor-pointer select-none">
+          <span class="font-label text-label-sm text-on-slate-sidebar">Auto-Refresh (5s)</span>
+          <input id="auto-refresh-toggle" type="checkbox" checked class="sr-only peer" onchange="toggleAutoRefresh(this)" />
+          <span class="relative w-8 h-4 rounded-full bg-slate-border peer-checked:bg-cyan-accent transition-colors duration-state-change">
+            <span id="auto-refresh-knob" class="absolute top-0.5 left-4 w-3 h-3 rounded-full bg-on-slate-header transition-all duration-state-change"></span>
+          </span>
+        </label>
+
+        <!-- Manual Refresh Button -->
+        <button
+          type="button"
+          onclick="manualRefresh()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-slate-sidebar text-on-slate-header border border-slate-border hover:bg-slate-border transition-colors duration-state-change cursor-pointer"
+        >
+          <span id="refresh-icon" class="material-symbols-outlined text-[16px] text-cyan-accent" aria-hidden="true">refresh</span>
+          <span class="font-label text-label-md">Refresh</span>
+        </button>
+
+        <!-- Light / Dark Mode Toggle -->
+        <button
+          type="button"
+          id="theme-toggle"
+          onclick="toggleTheme()"
+          aria-label="Toggle dark mode"
+          class="inline-flex items-center justify-center w-8 h-8 rounded bg-slate-sidebar text-on-slate-header border border-slate-border hover:bg-slate-border transition-colors duration-state-change cursor-pointer"
+        >
+          <span id="theme-icon" class="material-symbols-outlined text-[17px]" aria-hidden="true">dark_mode</span>
+        </button>
+
+        <!-- Logout Link -->
+        <a
+          href="{{ url_for('logout') }}"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-slate-sidebar text-on-slate-header border border-slate-border hover:bg-light-error hover:border-light-error transition-colors duration-state-change"
+        >
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">logout</span>
+          <span class="font-label text-label-md">Logout</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Body Shell: Dark-Slate Sidebar + Main Content -->
+    <div class="flex-1 flex">
+      <!-- Sidebar (Dark Slate) -->
+      <aside class="hidden lg:flex lg:flex-col lg:justify-between w-60 shrink-0 bg-slate-sidebar text-on-slate-sidebar border-r border-slate-border p-gutter-md">
+        <nav aria-label="Console Navigation" class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-slate-muted uppercase tracking-wider px-3 py-2">Console</span>
+          <a href="#" class="flex items-center gap-gutter-sm px-3 py-2 rounded bg-indigo-accent text-on-indigo-accent">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span class="font-label text-label-md">Dashboard</span>
+          </a>
+          <a href="#upload-section" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-on-slate-sidebar hover:bg-slate-header transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px] text-cyan-accent" aria-hidden="true">folder_zip</span>
+            <span class="font-label text-label-md">S3 Bucket ({{ s3_prefix }})</span>
+          </a>
+          <a href="#metadata-table" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-on-slate-sidebar hover:bg-slate-header transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px] text-on-slate-muted" aria-hidden="true">database</span>
+            <span class="font-label text-label-md">{{ dynamodb_table }}</span>
+          </a>
+          <a href="#metadata-table" onclick="setFilter('Rejected')" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-on-slate-sidebar hover:bg-slate-header transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px] text-on-slate-muted" aria-hidden="true">notifications_active</span>
+            <span class="font-label text-label-md">SNS Rejection Alerts</span>
+          </a>
+        </nav>
+
+        <div class="flex flex-col gap-2">
+          <div class="p-3 rounded bg-slate-header border border-slate-border flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-on-slate-header">Signed in</span>
+              <span class="font-mono text-mono-sm text-cyan-accent">{{ username }}</span>
+            </div>
+            <span class="font-mono text-mono-sm text-on-slate-muted truncate" title="{{ s3_bucket }}">{{ s3_bucket }}</span>
+          </div>
+
+          <div class="p-3 rounded bg-slate-header border border-slate-border flex flex-col gap-1">
+            <div class="flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">verified_user</span>
+              <span class="font-label text-label-sm text-on-slate-header">IAM Role Active</span>
+            </div>
+            <span class="font-mono text-mono-sm text-on-slate-muted">s3:PutObject • GetObject</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-lg max-w-7xl w-full mx-auto min-w-0">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <section class="flex flex-col gap-2" role="status" aria-live="polite">
+              {% for category, message in messages %}
+                {% if category == 'error' %}
+                  <div class="flex items-start gap-2.5 px-4 py-3 rounded-md bg-light-error-container text-light-on-error-container border border-light-error/30 text-body-sm font-medium">
+                    <span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5" aria-hidden="true">error</span>
+                    <span>{{ message }}</span>
+                  </div>
+                {% elif category == 'success' %}
+                  <div class="flex items-start gap-2.5 px-4 py-3 rounded-md bg-success-container text-on-success-container border border-success/30 text-body-sm font-medium">
+                    <span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                    <span>{{ message }}</span>
+                  </div>
+                {% else %}
+                  <div class="flex items-start gap-2.5 px-4 py-3 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant text-body-sm font-medium">
+                    <span class="material-symbols-outlined text-[18px] text-cyan-accent shrink-0 mt-0.5" aria-hidden="true">info</span>
+                    <span>{{ message }}</span>
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </section>
+          {% endif %}
+        {% endwith %}
+
+        <!-- Live Polling Error Banner (Hidden unless /api/files fails) -->
+        <div id="api-error-banner" class="hidden flex items-start gap-2.5 px-4 py-3 rounded-md bg-light-error-container text-light-on-error-container border border-light-error/30 text-body-sm font-medium" role="alert">
+          <span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5" aria-hidden="true">error</span>
+          <span id="api-error-text"></span>
+        </div>
+
+        <!-- Top Analytics Row: 3 KPI Cards + 1 Donut Chart Card -->
+        <section aria-label="Pipeline Analytics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-lg items-stretch">
+          <!-- KPI 1: Total Files -->
+          <article class="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Total Files</h2>
+              <span class="w-8 h-8 rounded bg-light-surface-container-low dark:bg-slate-header flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px] text-indigo-accent dark:text-cyan-accent" aria-hidden="true">folder_open</span>
+              </span>
+            </header>
+            <div class="mt-gutter-md">
+              <p id="kpi-total" class="font-display text-display-md text-light-on-surface dark:text-dark-on-surface tabular-nums">{{ summary.total }}</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">Indexed in {{ dynamodb_table }}</p>
+            </div>
+          </article>
+
+          <!-- KPI 2: Processed (Green) -->
+          <article class="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Processed</h2>
+              <span class="w-8 h-8 rounded bg-success-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check_circle</span>
+              </span>
+            </header>
+            <div class="mt-gutter-md">
+              <p id="kpi-processed" class="font-display text-display-md text-success tabular-nums">{{ summary.processed }}</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">Lambda validated</p>
+            </div>
+          </article>
+
+          <!-- KPI 3: Rejected (Red) -->
+          <article class="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Rejected</h2>
+              <span class="w-8 h-8 rounded bg-light-error-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px] text-light-error" aria-hidden="true">error</span>
+              </span>
+            </header>
+            <div class="mt-gutter-md">
+              <p id="kpi-rejected" class="font-display text-display-md text-light-error tabular-nums">{{ summary.rejected }}</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">SNS alerts triggered</p>
+            </div>
+          </article>
+
+          <!-- Compact Donut Chart Card: Processed vs Rejected Ratio -->
+          <article class="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between">
+            <header class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+              <h2 class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Ratio</h2>
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">Processed vs Rejected</span>
+            </header>
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 36 36" class="w-16 h-16 -rotate-90" aria-label="Processed vs Rejected ratio chart">
+                  <circle id="donut-track" cx="18" cy="18" r="14" fill="none" stroke="#E2E8F0" stroke-width="4.5"></circle>
+                  <circle id="donut-arc" cx="18" cy="18" r="14" fill="none" stroke="#15803D" stroke-width="4.5" stroke-dasharray="0 88" stroke-linecap="round"></circle>
+                </svg>
+                <span id="donut-pct" class="absolute font-label text-label-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">0%</span>
+              </div>
+              <div class="flex flex-col gap-1 min-w-0">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                  <span id="donut-processed-label" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface truncate">Processed 0%</span>
+                </div>
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full bg-light-error shrink-0" aria-hidden="true"></span>
+                  <span id="donut-rejected-label" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Rejected 0%</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Smart Drag-and-Drop Upload Card -->
+        <section id="upload-section" aria-label="Upload to S3">
+          <article class="bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg shadow-sm">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-sm mb-gutter-md">
+              <div>
+                <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Upload to S3 {{ s3_prefix }}</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Allowed formats: <code>.pdf</code>, <code>.csv</code>, <code>.png</code>, <code>.jpg</code>, <code>.jpeg</code> — Unsupported files can still be uploaded and will trigger an automated SNS rejection alert.
+                </p>
+              </div>
+            </header>
+
+            <form
+              id="upload-form"
+              method="post"
+              action="{{ url_for('upload_file') }}"
+              enctype="multipart/form-data"
+            >
+              <!-- Drag and Drop Zone -->
+              <div
+                id="dropzone"
+                onclick="document.getElementById('file-input').click()"
+                class="border-2 border-dashed border-light-outline-variant dark:border-dark-outline-variant hover:border-indigo-accent rounded-md bg-light-surface-container-low/60 dark:bg-slate-header/60 p-gutter-lg flex flex-col md:flex-row items-center justify-between gap-gutter-md cursor-pointer transition-colors duration-state-change"
+              >
+                <input id="file-input" type="file" name="file" required class="sr-only" onchange="handleFileInput(this)" />
+                <div class="flex items-center gap-gutter-md">
+                  <div class="w-11 h-11 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center shadow-sm shrink-0">
+                    <span class="material-symbols-outlined text-[24px] text-indigo-accent dark:text-cyan-accent" aria-hidden="true">cloud_upload</span>
+                  </div>
+                  <div>
+                    <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Drag &amp; drop a file here, or click to browse</p>
+                    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      Target bucket: <span class="font-mono text-mono-sm">s3://{{ s3_bucket }}/{{ s3_prefix }}</span>
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Smart File Preview & Validation Badge -->
+                <div id="file-preview-box" class="hidden flex-wrap items-center gap-gutter-sm">
+                  <div class="inline-flex items-center gap-gutter-sm px-3 py-1.5 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                    <span class="material-symbols-outlined text-[16px] text-indigo-accent dark:text-cyan-accent" aria-hidden="true">description</span>
+                    <span id="selected-file-name" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface"></span>
+                    <span id="selected-file-size" class="font-label text-label-sm text-light-outline dark:text-on-slate-muted tabular-nums"></span>
+                  </div>
+                  <span id="format-status-badge" role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-label text-label-sm">
+                    <span id="format-status-icon" class="material-symbols-outlined text-[15px]" aria-hidden="true">check_circle</span>
+                    <span id="format-status-text"></span>
+                  </span>
+                </div>
+              </div>
+
+              <footer class="mt-gutter-md flex items-center justify-end">
+                <button
+                  type="submit"
+                  class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded bg-indigo-accent text-on-indigo-accent hover:bg-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-accent focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change shadow-sm cursor-pointer"
+                >
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bolt</span>
+                  <span class="font-label text-label-lg">Upload &amp; Process</span>
+                </button>
+              </footer>
+            </form>
+          </article>
+        </section>
+
+        <!-- Live File Metadata Table (DynamoDB) -->
+        <section id="metadata-table" aria-label="Live File Metadata">
+          <div class="bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-md shadow-sm overflow-hidden">
+            <!-- Table Header Toolbar: Title + Search + Filter Pills -->
+            <div class="p-gutter-lg border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+              <div>
+                <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Live File Metadata ({{ dynamodb_table }})</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Real-time object processing ledger sorted newest-first with 60s S3 presigned URL downloads
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <!-- Instant Search Input -->
+                <label class="relative flex items-center w-64">
+                  <span class="sr-only">Search files</span>
+                  <span class="material-symbols-outlined text-[18px] text-light-outline absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+                  <input
+                    id="table-search"
+                    type="search"
+                    placeholder="Search File ID or name..."
+                    oninput="renderTable()"
+                    class="w-full pl-9 pr-3 py-1.5 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline focus:border-indigo-accent focus:ring-2 focus:ring-indigo-accent/20 focus:outline-none transition-colors duration-state-change"
+                  />
+                </label>
+
+                <!-- Filter Pills -->
+                <div class="inline-flex items-center gap-1 p-1 rounded bg-light-surface-container-low dark:bg-slate-header border border-light-outline-variant dark:border-dark-outline-variant" role="group" aria-label="Status Filter">
+                  <button type="button" data-filter="All" onclick="setFilter('All')" class="filter-pill px-3 py-1 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface shadow-sm font-label text-label-sm cursor-pointer">
+                    All
+                  </button>
+                  <button type="button" data-filter="Processed" onclick="setFilter('Processed')" class="filter-pill px-3 py-1 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface font-label text-label-sm cursor-pointer">
+                    Processed
+                  </button>
+                  <button type="button" data-filter="Rejected" onclick="setFilter('Rejected')" class="filter-pill px-3 py-1 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface font-label text-label-sm cursor-pointer">
+                    Rejected
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Data Table -->
+            <div class="w-full overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low dark:bg-slate-header border-b border-light-outline-variant dark:border-dark-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">File ID</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">File Name</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Type</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Size</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Status</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Upload Time</th>
+                    <th scope="col" class="px-gutter-md py-3 text-right font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="table-body" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                  {% if records %}
+                    {% for item in records %}
+                      <tr class="hover:bg-light-surface-container-low/60 dark:hover:bg-slate-header/60 transition-colors duration-state-change">
+                        <td class="px-gutter-md py-3 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">{{ item.file_id }}</td>
+                        <td class="px-gutter-md py-3 font-body text-body-md text-light-on-surface dark:text-dark-on-surface font-medium">{{ item.file_name }}</td>
+                        <td class="px-gutter-md py-3 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">{{ item.file_type or 'unknown' }}</td>
+                        <td class="px-gutter-md py-3 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">{{ item.file_size | format_bytes }}</td>
+                        <td class="px-gutter-md py-3">
+                          {% if item.status == 'Processed' %}
+                            <span role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                              <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                              <span>Processed</span>
+                            </span>
+                          {% elif item.status == 'Rejected' %}
+                            <span role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm">
+                              <span class="w-1.5 h-1.5 rounded-full bg-light-error" aria-hidden="true"></span>
+                              <span>Rejected</span>
+                            </span>
+                          {% else %}
+                            <span role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-surface-container-low dark:bg-slate-header text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">
+                              <span>{{ item.status or 'Unknown' }}</span>
+                            </span>
+                          {% endif %}
+                        </td>
+                        <td class="px-gutter-md py-3 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">{{ item.upload_time }}</td>
+                        <td class="px-gutter-md py-3 text-right">
+                          <a
+                            href="{{ url_for('download_file', filename=item.file_name) }}"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-light-surface-container-lowest dark:bg-slate-header text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-slate-border font-label text-label-md shadow-sm"
+                          >
+                            <span class="material-symbols-outlined text-[16px] text-indigo-accent dark:text-cyan-accent" aria-hidden="true">download</span>
+                            <span>Download</span>
+                          </a>
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+
+            <div id="empty-state" class="{% if records %}hidden {% endif %}p-gutter-xl text-center">
+              <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">No matching file records</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
+                Upload a file above or adjust your search/filter criteria.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    var records = {{ records | tojson }};
+    var summaryState = {{ summary | tojson }};
+    var activeFilter = 'All';
+    var allowedExts = ['.pdf', '.csv', '.png', '.jpg', '.jpeg'];
+    var autoRefreshTimer = null;
+    var DONUT_CIRCUMFERENCE = 2 * Math.PI * 14;
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatBytesJs(sizeValue) {
+      var size = Number(sizeValue) || 0;
+      if (size < 1024) return size + ' B';
+      var units = ['KB', 'MB', 'GB', 'TB'];
+      var val = size;
+      for (var i = 0; i < units.length; i++) {
+        val /= 1024;
+        if (val < 1024 || i === units.length - 1) {
+          return val.toFixed(2) + ' ' + units[i] + ' (' + size.toLocaleString() + ' B)';
+        }
+      }
+      return size.toLocaleString() + ' B';
+    }
+
+    function isAllowedFormat(filename) {
+      var lower = String(filename || '').toLowerCase();
+      return allowedExts.some(function (ext) {
+        return lower.endsWith(ext);
+      });
+    }
+
+    function updateFilePreview(file) {
+      if (!file) return;
+      var previewBox = document.getElementById('file-preview-box');
+      var nameEl = document.getElementById('selected-file-name');
+      var sizeEl = document.getElementById('selected-file-size');
+      var badge = document.getElementById('format-status-badge');
+      var icon = document.getElementById('format-status-icon');
+      var text = document.getElementById('format-status-text');
+
+      previewBox.classList.remove('hidden');
+      previewBox.classList.add('flex');
+      nameEl.textContent = file.name;
+      sizeEl.textContent = formatBytesJs(file.size);
+
+      if (isAllowedFormat(file.name)) {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm';
+        icon.textContent = 'check_circle';
+        text.textContent = 'Valid format — Will be Processed';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm';
+        icon.textContent = 'error';
+        text.textContent = 'Unsupported format — Will trigger SNS Rejection Alert';
+      }
+    }
+
+    function handleFileInput(input) {
+      if (input.files && input.files[0]) {
+        updateFilePreview(input.files[0]);
+      }
+    }
+
+    (function initDropzone() {
+      var dropzone = document.getElementById('dropzone');
+      var fileInput = document.getElementById('file-input');
+
+      ['dragenter', 'dragover'].forEach(function (evtName) {
+        dropzone.addEventListener(evtName, function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.add('border-indigo-accent');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(function (evtName) {
+        dropzone.addEventListener(evtName, function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.remove('border-indigo-accent');
+        });
+      });
+
+      dropzone.addEventListener('drop', function (e) {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          fileInput.files = e.dataTransfer.files;
+          updateFilePreview(e.dataTransfer.files[0]);
+        }
+      });
+    })();
+
+    function updateKpisAndDonut(summary) {
+      var total = Number(summary.total) || 0;
+      var processed = Number(summary.processed) || 0;
+      var rejected = Number(summary.rejected) || 0;
+
+      document.getElementById('kpi-total').textContent = total.toLocaleString();
+      document.getElementById('kpi-processed').textContent = processed.toLocaleString();
+      document.getElementById('kpi-rejected').textContent = rejected.toLocaleString();
+
+      var denom = processed + rejected;
+      var processedPct = denom > 0 ? (processed / denom) * 100 : 0;
+      var rejectedPct = denom > 0 ? (rejected / denom) * 100 : 0;
+
+      var trackEl = document.getElementById('donut-track');
+      var arcEl = document.getElementById('donut-arc');
+      var pctEl = document.getElementById('donut-pct');
+      var procLabel = document.getElementById('donut-processed-label');
+      var rejLabel = document.getElementById('donut-rejected-label');
+
+      trackEl.setAttribute('stroke', denom > 0 ? '#FEE2E2' : '#E2E8F0');
+      var arcLength = (processedPct / 100) * DONUT_CIRCUMFERENCE;
+      arcEl.setAttribute('stroke-dasharray', arcLength.toFixed(2) + ' ' + DONUT_CIRCUMFERENCE.toFixed(2));
+      pctEl.textContent = processedPct.toFixed(denom > 0 ? 1 : 0) + '%';
+      procLabel.textContent = 'Processed ' + processedPct.toFixed(denom > 0 ? 1 : 0) + '%';
+      rejLabel.textContent = 'Rejected ' + rejectedPct.toFixed(denom > 0 ? 1 : 0) + '%';
+    }
+
+    function setFilter(status) {
+      activeFilter = status;
+      var pills = document.querySelectorAll('.filter-pill');
+      pills.forEach(function (pill) {
+        if (pill.getAttribute('data-filter') === status) {
+          pill.className = 'filter-pill px-3 py-1 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface shadow-sm font-label text-label-sm cursor-pointer';
+        } else {
+          pill.className = 'filter-pill px-3 py-1 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface font-label text-label-sm cursor-pointer';
+        }
+      });
+      renderTable();
+    }
+
+    function renderTable() {
+      var query = (document.getElementById('table-search').value || '').trim().toLowerCase();
+      var tbody = document.getElementById('table-body');
+      var emptyState = document.getElementById('empty-state');
+
+      var filtered = records.filter(function (r) {
+        var matchesFilter = activeFilter === 'All' || r.status === activeFilter;
+        var fileId = String(r.file_id || '').toLowerCase();
+        var fileName = String(r.file_name || '').toLowerCase();
+        var matchesSearch = !query || fileId.includes(query) || fileName.includes(query);
+        return matchesFilter && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      tbody.innerHTML = filtered.map(function (r) {
+        var badgeHtml;
+        if (r.status === 'Processed') {
+          badgeHtml = '<span role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm"><span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span><span>Processed</span></span>';
+        } else if (r.status === 'Rejected') {
+          badgeHtml = '<span role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm"><span class="w-1.5 h-1.5 rounded-full bg-light-error" aria-hidden="true"></span><span>Rejected</span></span>';
+        } else {
+          badgeHtml = '<span role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-surface-container-low dark:bg-slate-header text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm"><span>' + escapeHtml(r.status || 'Unknown') + '</span></span>';
+        }
+
+        var downloadHref = '/download/' + encodeURIComponent(r.file_name || '');
+        var formattedSize = r.file_size_formatted || formatBytesJs(r.file_size);
+
+        return (
+          '<tr class="hover:bg-light-surface-container-low/60 dark:hover:bg-slate-header/60 transition-colors duration-state-change">' +
+            '<td class="px-gutter-md py-3 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">' + escapeHtml(r.file_id) + '</td>' +
+            '<td class="px-gutter-md py-3 font-body text-body-md text-light-on-surface dark:text-dark-on-surface font-medium">' + escapeHtml(r.file_name) + '</td>' +
+            '<td class="px-gutter-md py-3 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + escapeHtml(r.file_type || 'unknown') + '</td>' +
+            '<td class="px-gutter-md py-3 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">' + escapeHtml(formattedSize) + '</td>' +
+            '<td class="px-gutter-md py-3">' + badgeHtml + '</td>' +
+            '<td class="px-gutter-md py-3 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">' + escapeHtml(r.upload_time) + '</td>' +
+            '<td class="px-gutter-md py-3 text-right">' +
+              '<a href="' + downloadHref + '" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-light-surface-container-lowest dark:bg-slate-header text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-slate-border font-label text-label-md shadow-sm">' +
+                '<span class="material-symbols-outlined text-[16px] text-indigo-accent dark:text-cyan-accent" aria-hidden="true">download</span>' +
+                '<span>Download</span>' +
+              '</a>' +
+            '</td>' +
+          '</tr>'
+        );
+      }).join('');
+    }
+
+    function refreshFiles() {
+      var icon = document.getElementById('refresh-icon');
+      var errorBanner = document.getElementById('api-error-banner');
+      var errorText = document.getElementById('api-error-text');
+
+      if (icon) icon.classList.add('is-spinning');
+
+      return fetch('/api/files', {
+        method: 'GET',
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json' },
+      })
+        .then(function (response) {
+          if (response.status === 401) {
+            window.location.href = "{{ url_for('login') }}";
+            return null;
+          }
+          return response.json().then(function (data) {
+            return { ok: response.ok, data: data };
+          });
+        })
+        .then(function (result) {
+          if (!result) return;
+          var data = result.data || {};
+          if (!result.ok || data.error) {
+            errorText.textContent = data.error || 'Unable to refresh metadata from /api/files.';
+            errorBanner.classList.remove('hidden');
+            errorBanner.classList.add('flex');
+            return;
+          }
+
+          errorBanner.classList.add('hidden');
+          errorBanner.classList.remove('flex');
+
+          records = Array.isArray(data.files) ? data.files : [];
+          summaryState = data.summary || { total: records.length, processed: 0, rejected: 0 };
+          updateKpisAndDonut(summaryState);
+          renderTable();
+        })
+        .catch(function (err) {
+          errorText.textContent = 'Network error while polling /api/files: ' + err.message;
+          errorBanner.classList.remove('hidden');
+          errorBanner.classList.add('flex');
+        })
+        .finally(function () {
+          if (icon) {
+            setTimeout(function () {
+              icon.classList.remove('is-spinning');
+            }, 300);
+          }
+        });
+    }
+
+    function startAutoRefresh() {
+      stopAutoRefresh();
+      autoRefreshTimer = setInterval(refreshFiles, 5000);
+    }
+
+    function stopAutoRefresh() {
+      if (autoRefreshTimer !== null) {
+        clearInterval(autoRefreshTimer);
+        autoRefreshTimer = null;
+      }
+    }
+
+    function toggleAutoRefresh(checkbox) {
+      var knob = document.getElementById('auto-refresh-knob');
+      if (checkbox.checked) {
+        knob.classList.remove('left-0.5');
+        knob.classList.add('left-4');
+        refreshFiles();
+        startAutoRefresh();
+      } else {
+        knob.classList.remove('left-4');
+        knob.classList.add('left-0.5');
+        stopAutoRefresh();
+      }
+    }
+
+    function manualRefresh() {
+      refreshFiles();
+    }
+
+    function syncThemeIcon() {
+      var isDark = document.documentElement.classList.contains('dark');
+      var icon = document.getElementById('theme-icon');
+      if (icon) icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+    }
+
+    function toggleTheme() {
+      var isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('cloudvault-theme', isDark ? 'dark' : 'light');
+      syncThemeIcon();
+    }
+
+    // Initialize UI state
+    syncThemeIcon();
+    updateKpisAndDonut(summaryState);
+    if (document.getElementById('auto-refresh-toggle').checked) {
+      startAutoRefresh();
+    }
+  </script>
+</body>
+</html>
